@@ -39,8 +39,11 @@ class UserRepository
     async delete(id) 
     {
         // En los SP de acción (DELETE/UPDATE), verificamos que la ejecución no lance error
-        await db.execute('CALL sp_delete_user(?)', [id]);
-        return true;
+        const [deletedUser] = await db.execute('CALL sp_delete_user(?)', [id]);
+        return deletedUser[0].affectedRows > 0;
+        /** Filas afectadas puede ser mayor a uno por eliminación en cascada
+         * Para chequear que el usuario eliminado sea único habria que mejorar el SP
+         */
     }
 }
 
