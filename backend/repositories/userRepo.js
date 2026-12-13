@@ -38,12 +38,10 @@ class UserRepository
     // Borrar un usuario (la integridad referencial se encarga de sus samples y roles)
     async delete(id) 
     {
-        // En los SP de acción (DELETE/UPDATE), verificamos que la ejecución no lance error
+        // El SP solo ejecuta un DELETE, por lo que la respuesta es un ResultSetHeader y no un arreglo de filas.
+        // affectedRows cuenta los usuarios eliminados (0 o 1): no incluye lo que se borra en cascada.
         const [deletedUser] = await db.execute('CALL sp_delete_user(?)', [id]);
-        return deletedUser[0].affectedRows > 0;
-        /** Filas afectadas puede ser mayor a uno por eliminación en cascada
-         * Para chequear que el usuario eliminado sea único habria que mejorar el SP
-         */
+        return deletedUser.affectedRows > 0;
     }
 }
 
